@@ -1,0 +1,193 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Supplier {
+  id               Int               @id @default(autoincrement())
+  name             String
+  defaultCurrency  String            @default("USD") @map("default_currency")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  priceLists       PriceList[]
+  pricingRules     PricingRule[]
+  products         Product[]
+  supplierMappings SupplierMapping[]
+
+  @@map("suppliers")
+}
+
+model Site {
+  id             Int             @id @default(autoincrement())
+  name           String
+  type           String          @default("woo")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  exportProfiles ExportProfile[]
+  productLinks   ProductLink[]
+  siteProducts   SiteProduct[]
+
+  @@map("sites")
+}
+
+model SupplierMapping {
+  id             Int      @id @default(autoincrement())
+  supplierId     Int      @map("supplier_id")
+  supplierColumn String   @map("supplier_column")
+  field          String
+  dataType       String   @default("string") @map("data_type")
+  rulesJson      String?  @map("rules_json")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  supplier       Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@map("supplier_mappings")
+}
+
+model Product {
+  id               Int           @id @default(autoincrement())
+  supplierId       Int           @map("supplier_id")
+  supplierSku      String?       @map("supplier_sku")
+  nameRaw          String        @map("name_raw")
+  nameNormalized   String        @map("name_normalized")
+  memory           String?
+  color            String?
+  simType          String?       @map("sim_type")
+  priceUsd         Decimal       @map("price_usd")
+  priceByn         Decimal       @map("price_byn")
+  marginType       String        @default("percent") @map("margin_type")
+  marginValue      Decimal       @map("margin_value")
+  finalPriceByn    Decimal       @map("final_price_byn")
+  stock            Int?
+  currencyOriginal String        @default("USD") @map("currency_original")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+  productLinks     ProductLink[]
+  supplier         Supplier      @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@unique([supplierId, nameRaw])
+  @@unique([supplierId, supplierSku])
+  @@map("products")
+}
+
+model PricingRule {
+  id          Int       @id @default(autoincrement())
+  name        String
+  supplierId  Int?      @map("supplier_id")
+  priceMinByn Decimal?  @map("price_min_byn")
+  priceMaxByn Decimal?  @map("price_max_byn")
+  marginType  String    @default("percent") @map("margin_type")
+  marginValue Decimal   @map("margin_value")
+  priority    Int       @default(100)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  supplier    Supplier? @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@map("pricing_rules")
+}
+
+model SiteProduct {
+  id             Int           @id @default(autoincrement())
+  siteId         Int           @map("site_id")
+  externalId     String        @map("external_id")
+  name           String
+  nameNormalized String        @map("name_normalized")
+  price          Decimal
+  stock          Int
+  sku            String?
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  productLinks   ProductLink[]
+  site           Site          @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@unique([siteId, externalId])
+  @@map("site_products")
+}
+
+model ProductLink {
+  id            Int         @id @default(autoincrement())
+  siteProductId Int         @map("site_product_id")
+  productId     Int         @map("product_id")
+  siteId        Int         @map("site_id")
+  matchType     String      @default("auto_name") @map("match_type")
+  confidence    Decimal     @default(0.8)
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+  site          Site        @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  siteProduct   SiteProduct @relation(fields: [siteProductId], references: [id], onDelete: Cascade)
+
+  @@unique([siteProductId, productId])
+  @@map("product_links")
+}
+
+model ExportProfile {
+  id             Int             @id @default(autoincrement())
+  siteId         Int             @map("site_id")
+  name           String
+  type           String
+  settingsJson   String?         @map("settings_json")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  exportMappings ExportMapping[]
+  site           Site            @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@map("export_profiles")
+}
+
+model ExportMapping {
+  id              Int           @id @default(autoincrement())
+  exportProfileId Int           @map("export_profile_id")
+  fieldInternal   String        @map("field_internal")
+  fieldExternal   String        @map("field_external")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  exportProfile   ExportProfile @relation(fields: [exportProfileId], references: [id], onDelete: Cascade)
+
+  @@map("export_mappings")
+}
+
+model BotUser {
+  id             Int          @id @default(autoincrement())
+  telegramUserId Int          @unique @map("telegram_user_id")
+  apiToken       String       @map("api_token")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  botSessions    BotSession[]
+
+  @@map("bot_users")
+}
+
+model BotSession {
+  id          Int      @id @default(autoincrement())
+  botUserId   Int      @map("bot_user_id")
+  supplierId  Int?     @map("supplier_id")
+  siteId      Int?     @map("site_id")
+  sessionData String?  @map("session_data")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  botUser     BotUser  @relation(fields: [botUserId], references: [id], onDelete: Cascade)
+
+  @@map("bot_sessions")
+}
+
+model PriceList {
+  id         Int      @id @default(autoincrement())
+  supplierId Int      @map("supplier_id")
+  fileName   String   @map("file_name")
+  filePath   String   @map("file_path")
+  mode       String   @default("tabular")
+  status     String   @default("pending")
+  processed  Int      @default(0)
+  created    Int      @default(0)
+  updated    Int      @default(0)
+  errors     Int      @default(0)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@map("price_lists")
+}

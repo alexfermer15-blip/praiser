@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Импортируем улучшенные стили компонентов */
+@import './components.css';
+
+/* CSS переменные для тем */
+:root {
+  /* Светлая тема */
+  --bg-primary: 243 245 247;    /* #f3f5f7 */
+  --bg-secondary: 255 255 255;  /* #ffffff */
+  --bg-tertiary: 250 250 250;   /* #fafafa */
+  --text-primary: 17 24 39;     /* #111827 */
+  --text-secondary: 107 114 128; /* #6b7280 */
+  --text-tertiary: 156 163 175; /* #9ca3af */
+  --border-color: 229 231 235;  /* #e5e7eb */
+}
+
+.dark {
+  /* Тёмная тема */
+  --bg-primary: 2 6 23;         /* #020617 */
+  --bg-secondary: 17 24 39;     /* #111827 */
+  --bg-tertiary: 15 23 42;      /* #0f172a */
+  --text-primary: 229 231 235;  /* #e5e7eb */
+  --text-secondary: 156 163 175; /* #9ca3af */
+  --text-tertiary: 107 114 128; /* #6b7280 */
+  --border-color: 31 41 55;     /* #1f2937 */
+}
+
+/* Базовые стили */
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  
+  body {
+    @apply bg-bg-primary text-text-primary;
+  }
+}
+
+/* Компонентные стили */
+@layer components {
+  /* Кнопки */
+  .btn {
+    @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+  
+  .btn-primary {
+    @apply bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
+  }
+  
+  .btn-ghost {
+    @apply bg-transparent border border-border-color text-text-secondary hover:bg-bg-tertiary hover:text-text-primary;
+  }
+  
+  .btn-danger {
+    @apply bg-error-500 text-white hover:bg-error-600 focus:ring-error-500;
+  }
+  
+  /* Карточки */
+  .card {
+    @apply bg-bg-secondary border border-border-color rounded-md shadow-sm;
+  }
+  
+  .card-hover {
+    @apply transition-shadow duration-200 hover:shadow-md;
+  }
+  
+  /* Формы */
+  .input {
+    @apply w-full px-3 py-2 text-sm border border-border-color rounded-md bg-bg-secondary text-text-primary placeholder-text-tertiary transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent;
+  }
+  
+  .input-error {
+    @apply border-error-500 focus:ring-error-500;
+  }
+  
+  /* Таблицы */
+  .table {
+    @apply w-full bg-bg-secondary border border-border-color rounded-md overflow-hidden;
+  }
+  
+  .table-header {
+    @apply bg-bg-tertiary border-b border-border-color;
+  }
+  
+  .table-row {
+    @apply border-b border-border-color transition-colors duration-150 hover:bg-bg-tertiary;
+  }
+  
+  .table-row:last-child {
+    @apply border-b-0;
+  }
+  
+  .table-cell {
+    @apply px-4 py-3 text-sm text-text-primary;
+  }
+  
+  /* Скелетоны */
+  .skeleton {
+    @apply bg-gradient-to-r from-bg-tertiary via-border-color to-bg-tertiary bg-[length:200%_100%] animate-skeleton;
+  }
+}
+
+/* Утилитарные классы */
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary-600 to-purple-600 bg-clip-text text-transparent;
+  }
+  
+  .hover-lift {
+    @apply transition-transform duration-200 hover:-translate-y-1;
+  }
+  
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+  }
+}
+
+/* Импортируем улучшенные стили */
+@import './components.css';
+@import './enhanced-theme.css';

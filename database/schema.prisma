@@ -1,0 +1,282 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Поставщики
+model Supplier {
+  id               Int      @id @default(autoincrement())
+  name             String
+  defaultCurrency String   @default("USD") @map("default_currency")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  supplierMappings SupplierMapping[]
+  products         Product[]
+  pricingRules     PricingRule[]
+
+  @@map("suppliers")
+}
+
+// Сайты/магазины
+model Site {
+  id        Int      @id @default(autoincrement())
+  name      String
+  type      SiteType
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  siteProducts  SiteProduct[]
+  productLinks  ProductLink[]
+  exportProfiles ExportProfile[]
+
+  @@map("sites")
+}
+
+enum SiteType {
+  woo
+  bitrix
+}
+
+// Маппинг колонок для табличных прайсов
+model SupplierMapping {
+  id             Int      @id @default(autoincrement())
+  supplierId     Int      @map("supplier_id")
+  supplierColumn String   @map("supplier_column")
+  field          MappingField
+  dataType       DataType @map("data_type")
+  rulesJson      Json?    @map("rules_json")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@map("supplier_mappings")
+}
+
+enum MappingField {
+  name
+  price
+  sku
+  stock
+  category
+}
+
+enum DataType {
+  string
+  number
+}
+
+// Унифицированный каталог от поставщиков
+model Product {
+  id                Int      @id @default(autoincrement())
+  supplierId        Int      @map("supplier_id")
+  supplierSku       String?  @map("supplier_sku")
+  nameRaw           String   @map("name_raw")
+  nameNormalized    String   @map("name_normalized")
+  
+  // Спец-поля для Apple/мобильных
+  memory            String?
+  color             String?
+  simType           String?  @map("sim_type")
+  
+  // Цены
+  priceUsd          Decimal  @map("price_usd")
+  priceByn          Decimal  @map("price_byn")
+  marginType        MarginType @map("margin_type")
+  marginValue       Decimal  @map("margin_value")
+  finalPriceByn     Decimal  @map("final_price_byn")
+  
+  // Остатки
+  stock             Int?
+  
+  // Прочее
+  currencyOriginal  String   @default("USD") @map("currency_original")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  supplier      Supplier      @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  productLinks  ProductLink[]
+
+  @@unique([supplierId, nameRaw])
+  @@unique([supplierId, supplierSku])
+  @@map("products")
+}
+
+enum MarginType {
+  percent
+  fixed
+}
+
+// Правила наценки
+model PricingRule {
+  id           Int      @id @default(autoincrement())
+  name         String
+  supplierId   Int?     @map("supplier_id")
+  priceMinByn  Decimal? @map("price_min_byn")
+  priceMaxByn  Decimal? @map("price_max_byn")
+  marginType   MarginType @map("margin_type")
+  marginValue  Decimal  @map("margin_value")
+  priority     Int      @default(100)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  supplier Supplier? @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@map("pricing_rules")
+}
+
+// Мастер-прайс конкретного сайта
+model SiteProduct {
+  id           Int      @id @default(autoincrement())
+  siteId       Int      @map("site_id")
+  externalId   String   @map("external_id")
+  name         String
+  nameNormalized String @map("name_normalized")
+  price        Decimal
+  stock        Int
+  sku          String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  site         Site          @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  productLinks ProductLink[]
+
+  @@unique([siteId, externalId])
+  @@map("site_products")
+}
+
+// Связи сайт ↔ поставщик
+model ProductLink {
+  id           Int        @id @default(autoincrement())
+  siteProductId Int       @map("site_product_id")
+  productId    Int        @map("product_id")
+  matchType    MatchType  @map("match_type")
+  confidence   Decimal    @default(0.8)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  // Relations
+  siteProduct SiteProduct @relation(fields: [siteProductId], references: [id], onDelete: Cascade)
+  product     Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([siteProductId, productId])
+  @@map("product_links")
+}
+
+enum MatchType {
+  manual
+  auto_name
+  auto_sku
+}
+
+// Профили экспорта
+model ExportProfile {
+  id          Int          @id @default(autoincrement())
+  name        String
+  type        ExportType
+  settingsJson Json?       @map("settings_json")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  // Relations
+  site           Site            @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  exportMappings ExportMapping[]
+
+  @@map("export_profiles")
+}
+
+enum ExportType {
+  woo_prices_csv
+  bitrix_prices_csv
+}
+
+// Маппинг полей экспорта
+model ExportMapping {
+  id             Int      @id @default(autoincrement())
+  exportProfileId Int     @map("export_profile_id")
+  fieldInternal  String   @map("field_internal")
+  fieldExternal  String   @map("field_external")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  exportProfile ExportProfile @relation(fields: [exportProfileId], references: [id], onDelete: Cascade)
+
+  @@map("export_mappings")
+}
+
+// Пользователи Telegram бота
+model BotUser {
+  id             Int      @id @default(autoincrement())
+  telegramUserId Int      @unique @map("telegram_user_id")
+  apiToken       String   @map("api_token")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  botSessions BotSession[]
+
+  @@map("bot_users")
+}
+
+// Сессии бота
+model BotSession {
+  id           Int      @id @default(autoincrement())
+  botUserId    Int      @map("bot_user_id")
+  supplierId   Int?     @map("supplier_id")
+  siteId       Int?     @map("site_id")
+  sessionData  Json?    @map("session_data")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  botUser BotUser @relation(fields: [botUserId], references: [id], onDelete: Cascade)
+
+  @@map("bot_sessions")
+}
+
+// Прайс-листы для отслеживания загрузок
+model PriceList {
+  id         Int      @id @default(autoincrement())
+  supplierId Int      @map("supplier_id")
+  fileName   String   @map("file_name")
+  filePath   String   @map("file_path")
+  mode       PriceMode
+  status     PriceStatus @default(pending)
+  processed  Int      @default(0)
+  created    Int      @default(0)
+  updated    Int      @default(0)
+  errors     Int      @default(0)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@map("price_lists")
+}
+
+enum PriceMode {
+  tabular
+  text
+}
+
+enum PriceStatus {
+  pending
+  processing
+  completed
+  failed
+}

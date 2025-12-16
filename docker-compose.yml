@@ -1,0 +1,106 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: praiser-postgres
+    environment:
+      POSTGRES_DB: praiser
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    networks:
+      - praiser-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: praiser-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - praiser-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: praiser-backend
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/praiser
+      REDIS_URL: redis://redis:6379
+      SUPABASE_HOST: postgres
+      SUPABASE_DATABASE: praiser
+      SUPABASE_USER: postgres
+      SUPABASE_PASSWORD: postgres
+      SUPABASE_PORT: 5432
+      SUPABASE_SSL: false
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      API_BASE_URL: http://localhost:3001
+      FILE_UPLOAD_DIR: ./uploads
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - uploads_data:/app/uploads
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - praiser-network
+    command: npm run start:dev
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: praiser-frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - backend
+    networks:
+      - praiser-network
+    command: npm run dev
+
+  telegram-bot:
+    build:
+      context: ./telegram-bot
+      dockerfile: Dockerfile
+    container_name: praiser-telegram-bot
+    environment:
+      NODE_ENV: development
+      BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      API_BASE_URL: http://backend:3001
+      REDIS_URL: redis://redis:6379
+    volumes:
+      - ./telegram-bot:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+      - redis
+    networks:
+      - praiser-network
+    command: npm run dev
+
+volumes:
+  postgres_data:
+  redis_data:
+  uploads_data:
+
+networks:
+  praiser-network:
+    driver: bridge

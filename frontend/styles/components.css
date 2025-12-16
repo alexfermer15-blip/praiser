@@ -1,0 +1,207 @@
+/* Улучшенные стили для компонентов UI */
+
+/* Кнопки */
+.btn {
+  @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
+}
+
+.btn-primary {
+  @apply bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500 shadow-sm hover:shadow-md;
+}
+
+.btn-secondary {
+  @apply bg-bg-tertiary text-text-secondary hover:bg-bg-secondary focus:ring-primary-500 border border-border-color;
+}
+
+.btn-ghost {
+  @apply bg-transparent text-text-secondary hover:bg-bg-tertiary hover:text-text-primary focus:ring-primary-500 border border-transparent;
+}
+
+.btn-danger {
+  @apply bg-error-500 text-white hover:bg-error-600 focus:ring-error-500 shadow-sm hover:shadow-md;
+}
+
+/* Карточки */
+.card {
+  @apply bg-bg-secondary border border-border-color rounded-lg shadow-sm transition-shadow duration-200 hover:shadow-md;
+}
+
+/* Формы */
+.input {
+  @apply w-full px-3 py-2 text-sm border border-border-color rounded-md bg-bg-secondary text-text-primary placeholder-text-tertiary transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent;
+}
+
+.input-error {
+  @apply border-error-500 focus:ring-error-500;
+}
+
+/* Таблицы */
+.table {
+  @apply w-full bg-bg-secondary border border-border-color rounded-lg overflow-hidden;
+}
+
+.table-header {
+  @apply bg-bg-tertiary border-b border-border-color;
+}
+
+.table-row {
+  @apply border-b border-border-color transition-colors duration-150 hover:bg-bg-tertiary;
+}
+
+.table-row:last-child {
+  @apply border-b-0;
+}
+
+.table-cell {
+  @apply px-4 py-3 text-sm text-text-primary;
+}
+
+/* Скелетоны */
+.skeleton {
+  @apply bg-gradient-to-r from-bg-tertiary via-border-color to-bg-tertiary bg-[length:200%_100%] animate-skeleton rounded-md;
+}
+
+/* Метрические карточки */
+.metric-card {
+  @apply bg-bg-secondary border border-border-color rounded-lg p-6 shadow-sm transition-all duration-200 hover:shadow-md;
+}
+
+.metric-value {
+  @apply text-2xl font-bold text-text-primary;
+}
+
+.metric-label {
+  @apply text-sm text-text-secondary mt-1;
+}
+
+/* Статус-лэйблы */
+.status-label {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border;
+}
+
+.status-auto-sku {
+  @apply bg-primary-50 text-primary-600 border-primary-200;
+}
+
+.status-auto-name {
+  @apply bg-success-50 text-success-600 border-success-200;
+}
+
+.status-manual {
+  @apply bg-purple-50 text-purple-600 border-purple-200;
+}
+
+.status-pending {
+  @apply bg-warning-50 text-warning-600 border-warning-200;
+}
+
+.status-error {
+  @apply bg-error-50 text-error-600 border-error-200;
+}
+
+/* Прогресс-бары */
+.progress-bar {
+  @apply w-full h-2 bg-border-color rounded-full overflow-hidden;
+}
+
+.progress-bar-fill {
+  @apply h-full transition-all duration-300 ease-out;
+}
+
+.progress-success {
+  @apply bg-success-500;
+}
+
+.progress-warning {
+  @apply bg-warning-500;
+}
+
+.progress-error {
+  @apply bg-error-500;
+}
+
+/* Адаптивные стили для мобильных */
+@media (max-width: 768px) {
+  .card {
+    @apply rounded-md;
+  }
+  
+  .btn {
+    @apply px-3 py-2 text-sm;
+  }
+  
+  .metric-card {
+    @apply p-4;
+  }
+  
+  .metric-value {
+    @apply text-xl;
+  }
+}
+
+/* Темная тема */
+.dark .btn-primary {
+  @apply hover:bg-primary-500;
+}
+
+.dark .btn-secondary {
+  @apply bg-bg-tertiary text-text-secondary hover:bg-bg-primary;
+}
+
+.dark .btn-ghost {
+  @apply hover:bg-bg-tertiary;
+}
+
+.dark .card {
+  @apply border-border-color;
+}
+
+.dark .input {
+  @apply bg-bg-primary border-border-color text-text-primary;
+}
+
+.dark .table {
+  @apply border-border-color;
+}
+
+.dark .table-header {
+  @apply bg-bg-primary border-border-color;
+}
+
+.dark .table-row {
+  @apply border-border-color hover:bg-bg-tertiary;
+}
+
+/* Микроанимации */
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+.animate-pulse-slow {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+ to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+ 50% { opacity: 0.5; }
+}
